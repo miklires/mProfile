@@ -121,9 +121,9 @@ Back up the plugin directory before moving data between servers. Do not edit the
 
 Other plugins can load `MProfileApi` from Bukkit's Services Manager. Profile reads return `CompletableFuture<Optional<ProfileSnapshot>>`; GUI opens return `CompletableFuture<Boolean>` and are automatically handed to the correct player scheduler. Compile against the lightweight API JAR produced in `api/build/libs`.
 
-## Telemetry and updates
+## Privacy
 
-bStats is disabled by default until a public project ID is assigned. If enabled later, it contains no UUIDs, names, biographies, or profile statistics. The asynchronous Modrinth update check is separate and can be disabled with `updates.enabled: false`.
+The plugin does not send usage telemetry to external services. The optional update check reads public Modrinth release metadata. It does not send server statistics or install updates. To turn it off, set `updates.enabled: false`.
 
 ## Build
 

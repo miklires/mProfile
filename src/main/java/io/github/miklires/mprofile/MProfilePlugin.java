@@ -12,7 +12,6 @@ import io.github.miklires.mprofile.storage.ProfileRepository;
 import io.github.miklires.mprofile.util.PluginScheduler;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -34,7 +33,6 @@ public final class MProfilePlugin extends JavaPlugin {
         scheduler = new PluginScheduler(this);
         messages = new MessageService(this);
         registerCommandGateway();
-        startMetrics();
         repository = new ProfileRepository(getDataFolder().toPath());
         repository.initialize().whenComplete((ignored, error) -> scheduler.global(() -> finishStart(error)));
         getLogger().info("mProfile " + getPluginMeta().getVersion() + " is starting");
@@ -89,11 +87,6 @@ public final class MProfilePlugin extends JavaPlugin {
         ReadyCommand gateway = new ReadyCommand(this, () -> command);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
                 event -> event.registrar().register("profile", "Open and edit player profiles", java.util.List.of("mprofile"), gateway));
-    }
-
-    private void startMetrics() {
-        int id = Math.max(0, getConfig().getInt("metrics.bstats-id", 0));
-        if (getConfig().getBoolean("metrics.enabled", true) && id > 0) new Metrics(this, id);
     }
 
     private void saveLanguage(String language) {

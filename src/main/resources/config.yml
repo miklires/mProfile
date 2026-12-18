@@ -105,11 +105,6 @@ interactions:
       command: "ignore {player}"
       required-plugin: mChat
 
-metrics:
-  # Disabled until a public bStats project ID is assigned.
-  enabled: false
-  bstats-id: 0
-
 updates:
   enabled: true
   modrinth-project-id: "VIEc33gz"

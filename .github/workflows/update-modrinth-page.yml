@@ -20,14 +20,12 @@ jobs:
           CATEGORIES: '["management","social"]'
           ADDITIONAL_CATEGORIES: '["utility"]'
           PLATFORMS: 'paper,purpur'
-          BSTATS_ID: ''
           LICENSE_ID: 'MIT'
           LICENSE_URL: 'https://github.com/miklires/mProfile/blob/main/LICENSE'
           WIKI_URL: ''
         run: |
           set -euo pipefail
           api="https://api.modrinth.com/v2"
-          api_v3="https://api.modrinth.com/v3"
           auth="Authorization: $MODRINTH_TOKEN"
           agent="User-Agent: miklires/$PROJECT_NAME/page-metadata"
           repo_name="${GITHUB_REPOSITORY#*/}"
@@ -71,9 +69,6 @@ jobs:
           for key in filter(None, os.environ["PLATFORMS"].split(",")):
               url, label, badge = platforms[key]
               platform_lines.append(f'    <a href="{url}"><img alt="{label}" height="56" src="{badge}"></a>')
-          metrics = ""
-          if os.environ["BSTATS_ID"]:
-              metrics = f'    <a href="https://bstats.org/plugin/bukkit/{html.escape(os.environ["PROJECT_NAME"])}/{os.environ["BSTATS_ID"]}"><img alt="bStats" src="https://img.shields.io/badge/bStats-{os.environ["BSTATS_ID"]}-2F9BE6?style=for-the-badge"></a>\n'
 
           header = f"""<div align="center">
             <h1>{html.escape(os.environ["PROJECT_NAME"])}</h1>
@@ -90,7 +85,7 @@ jobs:
             </p>
 
             <p>
-          {metrics}    <a href="https://github.com/{os.environ["GITHUB_REPOSITORY"]}/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/{os.environ["GITHUB_REPOSITORY"]}?style=for-the-badge"></a>
+              <a href="https://github.com/{os.environ["GITHUB_REPOSITORY"]}/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/{os.environ["GITHUB_REPOSITORY"]}?style=for-the-badge"></a>
               <img alt="Java 25" src="https://img.shields.io/badge/Java-25-5382A1?style=for-the-badge">
               <img alt="Minecraft 26.3" src="https://img.shields.io/badge/Minecraft-26.3-62B47A?style=for-the-badge">
             </p>
@@ -112,19 +107,6 @@ jobs:
           test "$(stat -c%s "$icon")" -le 262144
           curl --fail-with-body --silent --show-error --request PATCH --header "$auth" --header "$agent" --header "Content-Type: image/png" --data-binary @"$icon" "$api/project/$project_id/icon?ext=png"
 
-          if [ -n "$BSTATS_ID" ]; then
-            jq -n '{set:[{type:"telemetry",consent:"opt_out",data_collected:["https://bstats.org/docs/server-owners"]}],remove:[]}' > modrinth-disclosures.json
-          else
-            jq -n '{set:[],remove:["telemetry"]}' > modrinth-disclosures.json
-          fi
-          curl --fail-with-body --silent --show-error --request PATCH --header "$auth" --header "$agent" --header "Content-Type: application/json" --data-binary @modrinth-disclosures.json "$api_v3/project/$project_id/disclosures"
 
           result="$(curl --fail-with-body --silent --show-error --header "$auth" --header "$agent" "$api/project/$project_id")"
           echo "$result" | jq -e --arg title "$PROJECT_NAME" --arg description "$SUMMARY" --arg source "$source_url" --arg issues "$source_url/issues" --arg wiki "$WIKI_URL" --arg license "$LICENSE_ID" --argjson categories "$CATEGORIES" --argjson additional "$ADDITIONAL_CATEGORIES" 'select(.title == $title and .description == $description and .categories == $categories and .additional_categories == $additional and .source_url == $source and .issues_url == $issues and .discord_url == "https://discord.gg/pes25cnWKy" and .license.id == $license and (.icon_url != null) and ((.body | length) > 200) and (.body | startswith("<div align=\"center\">")) and (.body | contains("mcolor-icon") | not) and (if $wiki == "" then .wiki_url == null else .wiki_url == $wiki end)) | {id,slug,title,description,status,requested_status,categories,additional_categories,source_url,issues_url,wiki_url,discord_url,donation_urls,icon_url,body_length:(.body | length)}'
-
-          disclosures="$(curl --fail-with-body --silent --show-error --header "$auth" --header "$agent" "$api_v3/project/$project_id/disclosures")"
-          if [ -n "$BSTATS_ID" ]; then
-            echo "$disclosures" | jq -e '.disclosures | any(.type == "telemetry" and .consent == "opt_out")' >/dev/null
-          else
-            echo "$disclosures" | jq -e '.disclosures | all(.type != "telemetry")' >/dev/null
-          fi

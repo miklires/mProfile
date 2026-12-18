@@ -23,8 +23,7 @@ public final class UpdateChecker {
         HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.modrinth.com/v2/project/" + project
                         + "/version?loaders=%5B%22paper%22%5D&game_versions=%5B%2226.3%22%5D"))
-                .timeout(Duration.ofSeconds(8)).header("User-Agent", "miklires/mProfile/"
-                        + plugin.getPluginMeta().getVersion()).build();
+                .timeout(Duration.ofSeconds(8)).header("User-Agent", "miklires/mProfile").build();
         client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenAccept(response -> {
             if (response.statusCode() != 200) return;
             Matcher matcher = VERSION.matcher(response.body());
